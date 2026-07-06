@@ -16,5 +16,5 @@ wandb/
 .cache/
 unsloth_compiled_cache/
 
-# local Claude Code settings
-.claude/
+# local Claude Code settings (launch.json is shared project config, kept)
+.claude/settings.local.json
