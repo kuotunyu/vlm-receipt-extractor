@@ -1,0 +1,79 @@
+{
+  "n": 100,
+  "valid_json_rate": 1.0,
+  "total_exact_match": 0.75,
+  "overall": {
+    "precision": 0.6637,
+    "recall": 0.8457,
+    "f1": 0.7438,
+    "support": 1076
+  },
+  "fields": {
+    "subtotal": {
+      "precision": 0.59,
+      "recall": 0.9077,
+      "f1": 0.7152,
+      "support": 65
+    },
+    "discount": {
+      "precision": 0.1613,
+      "recall": 0.8333,
+      "f1": 0.2703,
+      "support": 6
+    },
+    "service": {
+      "precision": 0.4,
+      "recall": 1.0,
+      "f1": 0.5714,
+      "support": 12
+    },
+    "tax": {
+      "precision": 0.7,
+      "recall": 0.6829,
+      "f1": 0.6914,
+      "support": 41
+    },
+    "total": {
+      "precision": 0.75,
+      "recall": 0.7895,
+      "f1": 0.7692,
+      "support": 95
+    },
+    "items.name": {
+      "precision": 0.7786,
+      "recall": 0.7352,
+      "f1": 0.7563,
+      "support": 287
+    },
+    "items.count": {
+      "precision": 0.8966,
+      "recall": 0.9873,
+      "f1": 0.9398,
+      "support": 237
+    },
+    "items.unit_price": {
+      "precision": 0.197,
+      "recall": 0.791,
+      "f1": 0.3155,
+      "support": 67
+    },
+    "items.price": {
+      "precision": 0.8662,
+      "recall": 0.8759,
+      "f1": 0.871,
+      "support": 266
+    }
+  },
+  "n_truncated": 0,
+  "config": {
+    "model": "unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit",
+    "adapter": null,
+    "split": "test",
+    "decoding": "greedy (do_sample=False)",
+    "max_new_tokens": 768,
+    "seed": 3407,
+    "elapsed_s": 1060.9,
+    "max_vram_gb": 7.88,
+    "timestamp": "2026-07-06T15:02:26+00:00"
+  }
+}
