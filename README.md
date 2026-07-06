@@ -18,42 +18,19 @@
 ## 架構
 
 ```mermaid
-flowchart LR
-    subgraph S1["資料前處理"]
-        A["CORD-v2<br/>HF dataset, CC-BY-4.0"] --> B["Loader + Schema 轉換<br/>src/prepare_data.py"]
-        B --> C["影像縮放 ≤1280px"]
-        C --> D["train / validation / test<br/>800 / 100 / 100 筆"]
-    end
-
-    subgraph S2["QLoRA 微調"]
-        E["Qwen3-VL-8B-Instruct<br/>4-bit 基座"]
-        F["Unsloth QLoRA<br/>r=16, vision+language"]
-        E --> F
-        F --> G["LoRA Adapter"]
-    end
-
-    subgraph S3["評估：同一 prompt／greedy decoding"]
-        H{"test split<br/>100 筆"}
-        H -->|zero-shot| I["基座模型"]
-        H -->|微調後| J["基座 + Adapter"]
-        I --> K["容錯 JSON 解析<br/>欄位級 F1／total EM"]
-        J --> K
-        K --> L["對照報告<br/>report.py"]
-    end
-
-    subgraph S4["發佈"]
-        M["HF Hub<br/>betty0/vlm-receipt-extractor"]
-        N["infer.py（CLI）"]
-        O["app.py（Gradio + ZeroGPU）"]
-        M --> N
-        M --> O
-    end
-
-    D -->|train split| F
-    D -->|test split| H
-    G --> J
-    G --> M
+flowchart TD
+    A["CORD-v2<br/>收據影像 + 標註（CC-BY-4.0）"] --> B["資料前處理<br/>schema 轉換 ・ 影像縮放 ≤1280px"]
+    B --> C["QLoRA 微調<br/>Qwen3-VL-8B-Instruct + Unsloth, r=16"]
+    C --> D{"評估<br/>同一 prompt／greedy decoding"}
+    D -->|zero-shot| E["基座模型"]
+    D -->|微調後| F["基座 + LoRA Adapter"]
+    E --> G["對照報告<br/>F1 0.744 → 0.930"]
+    F --> G
+    C --> H["HF Hub<br/>betty0/vlm-receipt-extractor"]
+    H --> I["infer.py ・ app.py"]
 ```
+
+詳細步驟與各腳本對應見下方「方法」；完整對照數字見 [results/comparison.md](results/comparison.md)。
 
 ## 方法
 
