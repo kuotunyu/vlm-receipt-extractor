@@ -22,8 +22,8 @@ flowchart TD
     A["CORD-v2<br/>收據影像 + 標註（CC-BY-4.0）"] --> B["資料前處理<br/>schema 轉換 ・ 影像縮放 ≤1280px"]
     B --> C["QLoRA 微調<br/>Qwen3-VL-8B-Instruct + Unsloth, r=16"]
     C --> D{"評估<br/>同一 prompt／greedy decoding"}
-    D -->|zero-shot| E["基座模型"]
-    D -->|微調後| F["基座 + LoRA Adapter"]
+    D -->|zero-shot| E["Foundation Model"]
+    D -->|微調後| F["Foundation Model + LoRA Adapter"]
     E --> G["對照報告<br/>F1 0.744 → 0.930"]
     F --> G
     C --> H["HF Hub<br/>betty0/vlm-receipt-extractor"]
@@ -79,7 +79,7 @@ CORD-v2 test split（100 筆），微調前後使用**相同 prompt、相同 gre
 
 ## 訓練設定
 
-- 基座：`unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit`（Unsloth 預量化 4-bit，vision tower 維持 bf16）
+- Foundation Model：`unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit`（Unsloth 預量化 4-bit，vision tower 維持 bf16）
 - QLoRA：r=16、alpha=16、dropout=0，vision + language 的 attention 與 MLP 層都訓練
 - 2 epochs、batch size 2 × gradient accumulation 4（有效 batch size 8）、lr=2e-4、seed=3407
 - 硬體：單張 RTX 4090（24GB）；實際訓練 200 steps、19.2 分鐘、峰值 VRAM 10.27GB
@@ -131,4 +131,4 @@ uv run python app.py   # Gradio，http://127.0.0.1:7860
 
 ## 授權
 
-程式碼採 [MIT License](LICENSE)。模型權重（LoRA adapter）發佈於 [Hugging Face Hub](https://huggingface.co/betty0/vlm-receipt-extractor)，授權 Apache-2.0（承襲自 Qwen3-VL-8B-Instruct 基座模型）。訓練資料授權見上方「資料集出處與授權」。
+程式碼採 [MIT License](LICENSE)。模型權重（LoRA adapter）發佈於 [Hugging Face Hub](https://huggingface.co/betty0/vlm-receipt-extractor)，授權 Apache-2.0（承襲自 Qwen3-VL-8B-Instruct 這個 Foundation Model）。訓練資料授權見上方「資料集出處與授權」。
