@@ -1,0 +1,18 @@
+[project]
+name = "vlm-receipt-extractor"
+version = "0.1.0"
+description = "QLoRA fine-tuning of Qwen3-VL-8B-Instruct for receipt image -> structured JSON extraction, trained on CORD-v2"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "accelerate>=1.14.0",
+    "bitsandbytes>=0.49.2",
+    "datasets>=4.3.0",
+    "gradio>=6.19.0",
+    "peft>=0.19.1",
+    "pillow>=12.3.0",
+    "python-dotenv>=1.2.2",
+    "tqdm>=4.68.3",
+    "transformers>=5.5.0",
+    "trl>=0.24.0",
+    "unsloth>=2026.6.9",
+]

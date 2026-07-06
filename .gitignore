@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# data & training artifacts (big files stay out of git; weights go to HF Hub)
+data/
+outputs/
+wandb/
+*.safetensors
+*.gguf
+.ipynb_checkpoints/
+.cache/
