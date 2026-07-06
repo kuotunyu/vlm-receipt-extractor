@@ -11,7 +11,7 @@
 
 ## Demo
 
-<!-- TODO: 在這裡放本機錄製的 demo GIF -->
+![demo](demo.gif)
 
 沒有 HF PRO / ZeroGPU 額度，所以沒有部署成 HF Space。想不裝任何東西直接試用，可以打開 [notebooks/infer_colab.ipynb](notebooks/infer_colab.ipynb) 丟到 Google Colab 跑（Runtime → Run all），最後一格會印出一個公開的 Gradio 連結（`share=True`，有效期約 72 小時）。本機執行方式見下方「重現步驟」。
 
