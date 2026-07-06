@@ -15,6 +15,46 @@
 
 沒有 HF PRO / ZeroGPU 額度，所以沒有部署成 HF Space。想不裝任何東西直接試用，可以打開 [notebooks/infer_colab.ipynb](notebooks/infer_colab.ipynb) 丟到 Google Colab 跑（Runtime → Run all），最後一格會印出一個公開的 Gradio 連結（`share=True`，有效期約 72 小時）。本機執行方式見下方「重現步驟」。
 
+## 架構
+
+```mermaid
+flowchart LR
+    subgraph S1["資料前處理"]
+        A["CORD-v2<br/>HF dataset, CC-BY-4.0"] --> B["Loader + Schema 轉換<br/>src/prepare_data.py"]
+        B --> C["影像縮放 ≤1280px"]
+        C --> D["train / validation / test<br/>800 / 100 / 100 筆"]
+    end
+
+    subgraph S2["QLoRA 微調"]
+        E["Qwen3-VL-8B-Instruct<br/>4-bit 基座"]
+        F["Unsloth QLoRA<br/>r=16, vision+language"]
+        E --> F
+        F --> G["LoRA Adapter"]
+    end
+
+    subgraph S3["評估：同一 prompt／greedy decoding"]
+        H{"test split<br/>100 筆"}
+        H -->|zero-shot| I["基座模型"]
+        H -->|微調後| J["基座 + Adapter"]
+        I --> K["容錯 JSON 解析<br/>欄位級 F1／total EM"]
+        J --> K
+        K --> L["對照報告<br/>report.py"]
+    end
+
+    subgraph S4["發佈"]
+        M["HF Hub<br/>betty0/vlm-receipt-extractor"]
+        N["infer.py（CLI）"]
+        O["app.py（Gradio + ZeroGPU）"]
+        M --> N
+        M --> O
+    end
+
+    D -->|train split| F
+    D -->|test split| H
+    G --> J
+    G --> M
+```
+
 ## 方法
 
 1. **資料前處理**（[src/prepare_data.py](src/prepare_data.py)）：CORD-v2 官方 train/validation/test（800/100/100 筆）的 `ground_truth.gt_parse` 轉換成固定 schema（見下），`menu.sub` 子項展平為獨立品項，金額正規化為數值（去除印尼盾千分位符號），影像最長邊縮至 1280px。
