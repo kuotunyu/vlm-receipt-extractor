@@ -1,0 +1,117 @@
+# vlm-receipt-extractor
+
+用 [Unsloth](https://unsloth.ai/) 對 **Qwen3-VL-8B-Instruct** 做 QLoRA 微調，把收據影像直接轉成結構化 JSON（品項、單價、數量、小計、折扣、服務費、稅金、總額）。訓練資料為 [naver-clova-ix/cord-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)，並以嚴謹的微調前後對照量化改善幅度。
+
+- **HF adapter**：[betty0/vlm-receipt-extractor](https://huggingface.co/betty0/vlm-receipt-extractor)
+- **對照報告**：[results/comparison.md](results/comparison.md)（含前後輸出案例展示）
+
+## 動機
+
+收據、發票這類半結構化文件的資訊擷取（文件智慧 / 票據自動化）長期是 OCR + 規則式後處理或專用模型（如 Donut、LayoutLM）的領域。這個專案要驗證：一個通用的視覺語言模型（Qwen3-VL），只用少量資料（800 筆）做 QLoRA 微調，能不能學會穩定輸出目標 schema、並且忠實抄錄收據上的數字，而不是憑常識腦補。
+
+## Demo
+
+<!-- TODO: 在這裡放本機錄製的 demo GIF -->
+
+沒有 HF PRO / ZeroGPU 額度，所以沒有部署成 HF Space。想不裝任何東西直接試用，可以打開 [notebooks/infer_colab.ipynb](notebooks/infer_colab.ipynb) 丟到 Google Colab 跑（Runtime → Run all），最後一格會印出一個公開的 Gradio 連結（`share=True`，有效期約 72 小時）。本機執行方式見下方「重現步驟」。
+
+## 方法
+
+1. **資料前處理**（[src/prepare_data.py](src/prepare_data.py)）：CORD-v2 官方 train/validation/test（800/100/100 筆）的 `ground_truth.gt_parse` 轉換成固定 schema（見下），`menu.sub` 子項展平為獨立品項，金額正規化為數值（去除印尼盾千分位符號），影像最長邊縮至 1280px。
+2. **zero-shot 基準**（[eval.py](eval.py)）：4-bit 載入原始 Qwen3-VL-8B-Instruct，跑 test split，記錄合法 JSON 率、欄位級 precision/recall/F1、total exact match。
+3. **QLoRA 微調**（[train.py](train.py)）：Unsloth，vision + language 兩側的 attention/MLP 都訓練，r=16、alpha=16、2 epochs、單張 RTX 4090。
+4. **微調後評估**：同一套 [eval.py](eval.py)、同一個 prompt、同樣 greedy decoding，跑同一份 test split，確保前後可比。
+5. **對照報告**（[report.py](report.py)）：兩份預測 JSONL 重新計算指標，產出對照表與案例展示。
+
+輸出 JSON schema（完整對齊 CORD-v2 的 `gt_parse`，不含店名/日期——原始標註本身沒有這兩欄）：
+
+```json
+{
+  "items": [
+    {"name": "Nasi Goreng", "count": 2, "unit_price": 25000, "price": 50000}
+  ],
+  "subtotal": 50000,
+  "discount": null,
+  "service": null,
+  "tax": 5000,
+  "total": 55000
+}
+```
+
+## 結果：微調前 vs 微調後
+
+CORD-v2 test split（100 筆），微調前後使用**相同 prompt、相同 greedy decoding 設定**，數字均取自 [results/metrics_baseline.json](results/metrics_baseline.json) / [results/metrics_finetuned.json](results/metrics_finetuned.json)：
+
+| 指標 | 微調前（zero-shot） | 微調後 |
+|---|---|---|
+| 合法 JSON 率 | 100.0% | 100.0% |
+| total exact match | 75.0% | **90.0%** |
+| 欄位級 micro F1 | 0.744 | **0.930** |
+
+各欄位 F1（進步最多的三項）：
+
+| 欄位 | 微調前 | 微調後 | Δ |
+|---|---|---|---|
+| items.unit_price | 0.316 | 0.912 | +0.596 |
+| discount | 0.270 | 0.857 | +0.587 |
+| service | 0.571 | 0.917 | +0.345 |
+
+完整各欄位對照與 5 個前後輸出案例見 [results/comparison.md](results/comparison.md)。
+
+**微調解決的是兩個具體、可解釋的問題**：(1) zero-shot 模型會系統性地把收據上印尼盾金額的千分位句點（例如 `25.000` 代表兩萬五千）誤讀成小數點，輸出成 `25.0`；(2) 會自行「腦補」收據上沒印的 unit_price，或把品項名稱合併/截斷。微調後這兩類錯誤大幅減少，模型學到的核心行為是「忠實抄錄收據上實際印的內容」。
+
+## 訓練設定
+
+- 基座：`unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit`（Unsloth 預量化 4-bit，vision tower 維持 bf16）
+- QLoRA：r=16、alpha=16、dropout=0，vision + language 的 attention 與 MLP 層都訓練
+- 2 epochs、batch size 2 × gradient accumulation 4（有效 batch size 8）、lr=2e-4、seed=3407
+- 硬體：單張 RTX 4090（24GB）；實際訓練 200 steps、19.2 分鐘、峰值 VRAM 10.27GB
+- 驗證：epoch 1 eval_loss=0.0086 → epoch 2 eval_loss=0.0078（持續下降，無過擬合跡象）
+- 完整訓練 log：[results/train_log.json](results/train_log.json)；另備 Colab 版本 [notebooks/train_colab.ipynb](notebooks/train_colab.ipynb)（A100/L4，Run all 一鍵跑完，作為無本機 GPU 時的備援）
+
+## 重現步驟
+
+需要 WSL2 + [uv](https://github.com/astral-sh/uv)、一張 GPU（本專案在 RTX 4090 24GB 驗證過）。
+
+```bash
+git clone <this-repo-url>
+cd vlm-receipt-extractor
+uv sync
+
+# 1. 資料前處理（下載 CORD-v2、轉換 schema、縮放影像）
+uv run python -m src.prepare_data
+
+# 2. zero-shot 基準評估
+uv run python eval.py
+
+# 3. QLoRA 訓練（先用小子集 smoke test，再跑完整訓練）
+uv run python train.py --train-n 50 --max-steps 15 --output-dir outputs/smoke   # smoke test
+uv run python train.py                                                          # 完整訓練
+
+# 4. 微調後評估 + 對照報告
+uv run python eval.py --adapter outputs/qlora-r16/lora --tag finetuned
+uv run python report.py
+
+# 5. 本機推論／demo
+uv run python infer.py path/to/receipt.jpg
+uv run python app.py   # Gradio，http://127.0.0.1:7860
+```
+
+## 資料集出處與授權
+
+訓練與評估資料為 [naver-clova-ix/cord-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)，授權 **CC-BY-4.0**。原始論文：
+
+> Park, Seunghyun, Seung Shin, Bado Lee, Junyeop Lee, Jaeheung Surh, Minjoon Seo, and Hwalsuk Lee. "CORD: A Consolidated Receipt Dataset for Post-OCR Parsing." *Document Intelligence Workshop at NeurIPS*, 2019.
+
+收據皆來自印尼零售/餐飲場景，語言以印尼文為主、金額為印尼盾。
+
+## 已知限制
+
+- 訓練與評估資料集中在印尼零售/餐飲收據，換成其他國家/語言/版面的收據時準確率預期會下降。
+- Schema 不含店名與日期，因為 CORD-v2 的 `gt_parse` 標註本身沒有這兩欄。
+- 訓練集僅 800 筆、2 epochs，未涵蓋所有收據版面變化（例如手寫收據、極長品項清單）。
+- `discount`／`service` 在資料中出現率較低（訓練集分別 7.6%／12.2%），對應 F1 雖大幅提升但樣本數仍偏少，實際部署建議針對目標場景另外驗證。
+
+## 授權
+
+程式碼採 [MIT License](LICENSE)。模型權重（LoRA adapter）發佈於 [Hugging Face Hub](https://huggingface.co/betty0/vlm-receipt-extractor)，授權 Apache-2.0（承襲自 Qwen3-VL-8B-Instruct 基座模型）。訓練資料授權見上方「資料集出處與授權」。
