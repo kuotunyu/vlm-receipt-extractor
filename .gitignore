@@ -14,3 +14,7 @@ wandb/
 *.gguf
 .ipynb_checkpoints/
 .cache/
+unsloth_compiled_cache/
+
+# local Claude Code settings
+.claude/
