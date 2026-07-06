@@ -1,0 +1,74 @@
+{
+  "max_side": 1280,
+  "splits": {
+    "train": {
+      "n": 800,
+      "resized": 487,
+      "sub_items_flattened": 321,
+      "items_per_receipt": {
+        "mean": 3.03,
+        "min": 1,
+        "max": 23
+      },
+      "target_chars": {
+        "mean": 291.7,
+        "max": 1608
+      },
+      "field_nonnull_rate": {
+        "subtotal": 0.662,
+        "discount": 0.076,
+        "service": 0.122,
+        "tax": 0.44,
+        "total": 0.974
+      }
+    },
+    "validation": {
+      "n": 100,
+      "resized": 63,
+      "sub_items_flattened": 50,
+      "items_per_receipt": {
+        "mean": 2.71,
+        "min": 1,
+        "max": 12
+      },
+      "target_chars": {
+        "mean": 268.1,
+        "max": 929
+      },
+      "field_nonnull_rate": {
+        "subtotal": 0.67,
+        "discount": 0.06,
+        "service": 0.13,
+        "tax": 0.47,
+        "total": 0.98
+      }
+    },
+    "test": {
+      "n": 100,
+      "resized": 64,
+      "sub_items_flattened": 36,
+      "items_per_receipt": {
+        "mean": 2.87,
+        "min": 1,
+        "max": 14
+      },
+      "target_chars": {
+        "mean": 281.3,
+        "max": 1018
+      },
+      "field_nonnull_rate": {
+        "subtotal": 0.65,
+        "discount": 0.06,
+        "service": 0.12,
+        "tax": 0.41,
+        "total": 0.95
+      }
+    }
+  },
+  "anomalies": {
+    "train:menu.sub: item without name": 2,
+    "train:menu: item without name": 8,
+    "train:sub_total: list group merged": 1,
+    "validation:menu.sub: item without name": 1
+  }
+}
