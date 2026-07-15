@@ -15,6 +15,15 @@
 
 沒有 HF PRO / ZeroGPU 額度，所以沒有部署成 HF Space。想不裝任何東西直接試用，可以打開 [notebooks/infer_colab.ipynb](notebooks/infer_colab.ipynb) 丟到 Google Colab 跑（Runtime → Run all），最後一格會印出一個公開的 Gradio 連結（`share=True`，有效期約 72 小時）。本機執行方式見下方「重現步驟」。
 
+### 同一張收據，微調前後
+
+![test_0080 的 zero-shot baseline 與 QLoRA 微調後輸出對照](assets/baseline-vs-finetuned-test_0080.png)
+
+同一個 `test_0080` 樣本、prompt 與 greedy decoding 下，微調修正了 `25.000 → 25.0`
+的千倍金額錯誤並保留三筆品項結構，sample F1 從 **0.125 提升到 1.000**；完整 100
+筆測試的欄位級 micro F1 則從 **0.744 提升到 0.930**。圖片來自 CORD-v2
+test split（CC-BY-4.0）；數值取自版控內的評估輸出。
+
 ## 架構
 
 ```mermaid
@@ -88,17 +97,43 @@ CORD-v2 test split（100 筆），微調前後使用**相同 prompt、相同 gre
 
 ## 重現步驟
 
-需要 WSL2 + [uv](https://github.com/astral-sh/uv)、一張 GPU（本專案在 RTX 4090 24GB 驗證過）。
+離線 reviewer fast path 只需要 Python 3.11/3.12 與
+[uv](https://github.com/astral-sh/uv)，不需要 GPU、模型權重或資料集。完整訓練與
+推論則需要 WSL2 與一張 GPU（本專案在 RTX 4090 24GB 驗證過）。
 
 先在目前這個 GitHub repository 頁面按 **Code**，複製 HTTPS URL 並以 Git 或
 GitHub Desktop clone。為避免 repository 移轉後文件失效，這裡不硬編碼 owner。
 
+### Reviewer fast path
+
 ```bash
 cd vlm-receipt-extractor
-uv sync
+uv sync --locked --group dev
+uv run pytest
+uv run ruff check .
+```
+
+這條路徑只安裝 Pillow、pytest 與 Ruff，不會下載 Unsloth、bitsandbytes、模型或
+其他 GPU 套件，也是 CI 使用的檢查路徑。
+
+### 完整 GPU pipeline
+
+```bash
+cd vlm-receipt-extractor
+
+# 完整 GPU 訓練／評估／demo 環境
+uv sync --extra all
+
+# 也可以按工作選裝：
+# uv sync --extra data                 # 只做 CORD-v2 前處理
+# uv sync --extra gpu                  # 訓練、評估與 CLI 推論
+# uv sync --extra gpu --extra demo     # 再加本機 Gradio app
 
 # 1. 資料前處理（下載 CORD-v2、轉換 schema、縮放影像）
 uv run python -m src.prepare_data
+
+# 重新產生 README 的 test_0080 靜態比較圖
+uv run python scripts/render_comparison.py
 
 # 2. zero-shot 基準評估
 uv run python eval.py
@@ -114,11 +149,6 @@ uv run python report.py
 # 5. 本機推論／demo
 uv run python infer.py path/to/receipt.jpg
 uv run python app.py   # Gradio，http://127.0.0.1:7860
-
-# 純邏輯離線檢查（不載入模型、不需要 GPU 或網路）
-uv sync --group dev
-uv run pytest
-uv run ruff check .
 ```
 
 ## 資料集出處與授權
