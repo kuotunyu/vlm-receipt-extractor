@@ -90,8 +90,10 @@ CORD-v2 test split（100 筆），微調前後使用**相同 prompt、相同 gre
 
 需要 WSL2 + [uv](https://github.com/astral-sh/uv)、一張 GPU（本專案在 RTX 4090 24GB 驗證過）。
 
+先在目前這個 GitHub repository 頁面按 **Code**，複製 HTTPS URL 並以 Git 或
+GitHub Desktop clone。為避免 repository 移轉後文件失效，這裡不硬編碼 owner。
+
 ```bash
-git clone <this-repo-url>
 cd vlm-receipt-extractor
 uv sync
 
@@ -112,6 +114,11 @@ uv run python report.py
 # 5. 本機推論／demo
 uv run python infer.py path/to/receipt.jpg
 uv run python app.py   # Gradio，http://127.0.0.1:7860
+
+# 純邏輯離線檢查（不載入模型、不需要 GPU 或網路）
+uv sync --group dev
+uv run pytest
+uv run ruff check .
 ```
 
 ## 資料集出處與授權
