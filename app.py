@@ -33,7 +33,7 @@ except ImportError:  # running locally, not on a ZeroGPU Space
             return fn if fn is not None else (lambda f: f)
 
 BASE_MODEL = "unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit"
-ADAPTER = "betty0/vlm-receipt-extractor"
+ADAPTER = "steven0226/vlm-receipt-extractor"
 MAX_NEW_TOKENS = 768
 
 # Load once at module level (and move to cuda) rather than inside the
@@ -72,7 +72,7 @@ with gr.Blocks(title="vlm-receipt-extractor") as demo:
         "# vlm-receipt-extractor\n"
         "Qwen3-VL-8B QLoRA 微調：上傳收據影像，抽取品項、單價、數量、小計、折扣、服務費、稅金、總額，"
         "輸出結構化 JSON。訓練於 [CORD-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)"
-        "（印尼零售/餐飲收據）。模型：[betty0/vlm-receipt-extractor](https://huggingface.co/betty0/vlm-receipt-extractor)。"
+        "（印尼零售/餐飲收據）。模型：[steven0226/vlm-receipt-extractor](https://huggingface.co/steven0226/vlm-receipt-extractor)。"
     )
     with gr.Row():
         image_in = gr.Image(type="pil", label="收據影像")

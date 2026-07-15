@@ -2,7 +2,7 @@
 
 用 [Unsloth](https://unsloth.ai/) 對 **Qwen3-VL-8B-Instruct** 做 QLoRA 微調，把收據影像直接轉成結構化 JSON（品項、單價、數量、小計、折扣、服務費、稅金、總額）。訓練資料為 [naver-clova-ix/cord-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)，並以嚴謹的微調前後對照量化改善幅度。
 
-- **HF adapter**：[betty0/vlm-receipt-extractor](https://huggingface.co/betty0/vlm-receipt-extractor)
+- **HF adapter**：[steven0226/vlm-receipt-extractor](https://huggingface.co/steven0226/vlm-receipt-extractor)
 - **對照報告**：[results/comparison.md](results/comparison.md)（含前後輸出案例展示）
 
 ## 動機
@@ -35,7 +35,7 @@ flowchart TD
     D -->|微調後| F["Foundation Model + LoRA Adapter"]
     E --> G["對照報告<br/>F1 0.744 → 0.930"]
     F --> G
-    C --> H["HF Hub<br/>betty0/vlm-receipt-extractor"]
+    C --> H["HF Hub<br/>steven0226/vlm-receipt-extractor"]
     H --> I["infer.py ・ app.py"]
 ```
 
@@ -172,4 +172,4 @@ uv run python app.py   # Gradio，http://127.0.0.1:7860
 
 ## 授權
 
-程式碼採 [MIT License](LICENSE)。模型權重（LoRA adapter）發佈於 [Hugging Face Hub](https://huggingface.co/betty0/vlm-receipt-extractor)，授權 Apache-2.0（承襲自 Qwen3-VL-8B-Instruct 這個 Foundation Model）。訓練資料授權見上方「資料集出處與授權」。
+程式碼採 [MIT License](LICENSE)。模型權重（LoRA adapter）發佈於 [Hugging Face Hub](https://huggingface.co/steven0226/vlm-receipt-extractor)，授權 Apache-2.0（承襲自 Qwen3-VL-8B-Instruct 這個 Foundation Model）。訓練資料授權見上方「資料集出處與授權」。

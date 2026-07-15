@@ -23,7 +23,7 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("image", help="path to a receipt image")
     p.add_argument("--base", default="unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit")
-    p.add_argument("--adapter", default="betty0/vlm-receipt-extractor",
+    p.add_argument("--adapter", default="steven0226/vlm-receipt-extractor",
                     help="local dir or HF Hub repo id of the LoRA adapter")
     p.add_argument("--max-new-tokens", type=int, default=768)
     return p.parse_args()

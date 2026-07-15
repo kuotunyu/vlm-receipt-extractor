@@ -21,7 +21,7 @@ EMBEDDED = ["src/__init__.py", "src/schema.py", "app.py"]
 INTRO = """# vlm-receipt-extractor — 雲端推論 demo（免本機 GPU）
 
 本 notebook 由 `scripts/make_infer_colab.py` 從 repo 原始碼自動產生，跟 `app.py` 完全一致。
-「Runtime → Run all」即可：安裝依賴 → 從 Hugging Face Hub 下載 [betty0/vlm-receipt-extractor](https://huggingface.co/betty0/vlm-receipt-extractor) adapter → 開啟一個可互動的 Gradio demo（公開連結，`share=True`，有效期約 72 小時）。
+「Runtime → Run all」即可：安裝依賴 → 從 Hugging Face Hub 下載 [steven0226/vlm-receipt-extractor](https://huggingface.co/steven0226/vlm-receipt-extractor) adapter → 開啟一個可互動的 Gradio demo（公開連結，`share=True`，有效期約 72 小時）。
 
 適合沒有本機 GPU、或想快速試用而不想跑完整訓練流程的人。"""
 
