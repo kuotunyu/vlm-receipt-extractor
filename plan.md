@@ -96,7 +96,7 @@ vlm-receipt-extractor/
 ## Phase 2 發佈
 
 ### Step 5：推上 HF Hub
-- LoRA adapter push 到 HF Hub。**上傳前跟使用者確認 repo 名稱與可見性**（CLAUDE.md 約定）。
+- LoRA adapter push 到 HF Hub。**上傳前跟使用者確認 repo 名稱與可見性**。
 - Model card（正體中文為主）：任務說明、基座模型（註明 unsloth-bnb-4bit）、訓練設定、對照表、CORD-v2 出處 + CC-BY-4.0 + citation、已知限制（印尼收據 domain、印尼盾金額、無店名/日期欄位）。
 
 ### Step 6：推論腳本與 demo
@@ -110,7 +110,7 @@ vlm-receipt-extractor/
 ## 約定與注意事項
 
 - 所有訓練/評估指令在 **WSL2** 內執行；HF cache 留在 WSL 檔案系統（`~/.cache`），避免 /mnt/c I/O 瓶頸。
-- 依 CLAUDE.md：動工前查官方文件（已完成）、先小後大（Step 3 smoke test）、seed 固定、報告數字一律來自實際執行、大檔不進 git、每個里程碑一個英文 commit。
+- 執行原則：動工前查官方文件（已完成）、先小後大（Step 3 smoke test）、seed 固定、報告數字一律來自實際執行、大檔不進 git、每個里程碑一個英文 commit。
 
 ## 驗證方式
 

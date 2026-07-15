@@ -16,8 +16,9 @@ wandb/
 .cache/
 unsloth_compiled_cache/
 
-# local Claude Code settings (launch.json is shared project config, kept)
-.claude/settings.local.json
+# local agent instructions and settings
+CLAUDE.md
+.claude/
 
 # personal notes, not for publishing
 INTERVIEW_PREP.md

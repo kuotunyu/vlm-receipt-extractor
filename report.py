@@ -29,7 +29,7 @@ def parse_args():
     p.add_argument("--baseline", default="results/predictions_baseline.jsonl")
     p.add_argument("--finetuned", default="results/predictions_finetuned.jsonl")
     p.add_argument("--out", default="results/comparison.md")
-    p.add_argument("--examples", type=int, default=4, help="number of showcase examples")
+    p.add_argument("--examples", type=int, default=5, help="number of showcase examples")
     return p.parse_args()
 
 

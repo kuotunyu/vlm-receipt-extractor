@@ -155,6 +155,10 @@ uv run python app.py   # Gradio，http://127.0.0.1:7860
 
 訓練與評估資料為 [naver-clova-ix/cord-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)，授權 **CC-BY-4.0**。原始論文：
 
+版控內的三張 demo 收據 `examples/receipt_1.jpg`、`receipt_2.jpg`、`receipt_3.jpg`
+分別是 CORD-v2 test split 的 `test_0080`、`test_0064`、`test_0032`；README
+比較圖亦嵌入 `test_0080`。這些展示素材依相同的 CC-BY-4.0 條款使用並歸屬原資料集作者。
+
 > Park, Seunghyun, Seung Shin, Bado Lee, Junyeop Lee, Jaeheung Surh, Minjoon Seo, and Hwalsuk Lee. "CORD: A Consolidated Receipt Dataset for Post-OCR Parsing." *Document Intelligence Workshop at NeurIPS*, 2019.
 
 收據皆來自印尼零售/餐飲場景，語言以印尼文為主、金額為印尼盾。

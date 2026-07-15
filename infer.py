@@ -15,7 +15,7 @@ import argparse
 # Must be imported before transformers/bitsandbytes: Unsloth patches a
 # transformers<->bitsandbytes module-name-matching bug that otherwise breaks
 # loading this checkpoint's vision tower (deepstack_merger_list) even though
-# nothing below calls Unsloth's own API. See project memory for details.
+# nothing below calls Unsloth's own API; the import applies that compatibility patch.
 import unsloth  # noqa: F401
 
 

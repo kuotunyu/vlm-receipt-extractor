@@ -8,11 +8,12 @@ package isn't installed, i.e. locally).
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 # Must be imported before transformers/bitsandbytes: Unsloth patches a
 # transformers<->bitsandbytes module-name-matching bug that otherwise breaks
 # loading this checkpoint's vision tower (deepstack_merger_list) even though
-# nothing below calls Unsloth's own API. See project memory for details.
+# nothing below calls Unsloth's own API; the import applies that compatibility patch.
 import unsloth  # noqa: F401
 
 import gradio as gr
@@ -78,11 +79,18 @@ with gr.Blocks(title="vlm-receipt-extractor") as demo:
         json_out = gr.Textbox(label="抽取結果（JSON）", lines=20)
     run_btn = gr.Button("抽取", variant="primary")
     run_btn.click(fn=extract, inputs=image_in, outputs=json_out)
-    gr.Examples(
-        examples=["examples/receipt_1.jpg", "examples/receipt_2.jpg", "examples/receipt_3.jpg"],
-        inputs=image_in,
-        label="範例收據（來自 CORD-v2 test split）",
-    )
+    example_paths = [
+        "examples/receipt_1.jpg",
+        "examples/receipt_2.jpg",
+        "examples/receipt_3.jpg",
+    ]
+    available_examples = [path for path in example_paths if Path(path).is_file()]
+    if available_examples:
+        gr.Examples(
+            examples=available_examples,
+            inputs=image_in,
+            label="範例收據（來自 CORD-v2 test split）",
+        )
 
 if __name__ == "__main__":
     demo.launch()

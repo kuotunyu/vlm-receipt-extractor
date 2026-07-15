@@ -24,3 +24,9 @@ jobs:
         run: uv run pytest
       - name: Lint
         run: uv run ruff check .
+      - name: Verify generated artifacts are current
+        run: |
+          uv run python report.py
+          uv run python scripts/make_colab.py
+          uv run python scripts/make_infer_colab.py
+          git diff --exit-code -- results/comparison.md notebooks/
