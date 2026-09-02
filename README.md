@@ -173,3 +173,7 @@ uv run python app.py   # Gradio，http://127.0.0.1:7860
 ## 授權
 
 程式碼採 [MIT License](LICENSE)。模型權重（LoRA adapter）發佈於 [Hugging Face Hub](https://huggingface.co/steven0226/vlm-receipt-extractor)，授權 Apache-2.0（承襲自 Qwen3-VL-8B-Instruct 這個 Foundation Model）。訓練資料授權見上方「資料集出處與授權」。
+
+## 相關專案
+
+[vlm-eval-bench](https://github.com/kuotunyu/vlm-eval-bench)：把本專案訓出的 adapter（以 `qwen3vl-8b-receipt-qlora` 為 id）與 GPT／Gemini 等商用 API 放進同一套 DocVQA／ChartQA／CORD-v2 評測，附 bootstrap 信賴區間與離線重算包；本專案的 `cord_f1` 欄位級指標也被它 vendored 使用。
