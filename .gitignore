@@ -19,6 +19,7 @@ unsloth_compiled_cache/
 # local agent instructions and settings
 CLAUDE.md
 .claude/
+/plan.md
 
 # personal notes, not for publishing
 INTERVIEW_PREP.md
