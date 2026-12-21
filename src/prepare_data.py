@@ -7,8 +7,8 @@ plus JPEG files under --out. Also writes dataset statistics to --stats and
 prints a few converted samples for manual inspection.
 
 Usage (from WSL, project root):
-    uv run python -m src.prepare_data
-    uv run python -m src.prepare_data --max-side 1280 --preview 5
+    uv run --locked --extra data python -m src.prepare_data
+    uv run --locked --extra data python -m src.prepare_data --max-side 1280 --preview 5
 """
 
 from __future__ import annotations
