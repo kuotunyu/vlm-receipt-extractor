@@ -123,16 +123,17 @@ uv run ruff check .
 ```bash
 cd vlm-receipt-extractor
 
-# 完整 GPU 訓練／評估／demo 環境
+# 1. 先單獨執行 CORD-v2 前處理。data 與 gpu、all 互斥。
+# 只有本機 data 使用 datasets 5.2.0、fsspec 2026.9.0。Colab 仍沿用訓練版本。
+uv run --locked --extra data python -m src.prepare_data
+
+# 再切換至完整 GPU 訓練／評估／demo 環境。保留已產生的資料。
 uv sync --extra all
 
 # 也可以按工作選裝：
 # uv sync --extra data                 # 只做 CORD-v2 前處理
 # uv sync --extra gpu                  # 訓練、評估與 CLI 推論
 # uv sync --extra gpu --extra demo     # 再加本機 Gradio app
-
-# 1. 資料前處理（下載 CORD-v2、轉換 schema、縮放影像）
-uv run python -m src.prepare_data
 
 # 重新產生 README 的 test_0080 靜態比較圖
 uv run python scripts/render_comparison.py

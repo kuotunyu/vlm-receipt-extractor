@@ -11,7 +11,8 @@ dependencies = [
 
 [project.optional-dependencies]
 data = [
-    "datasets==4.8.5",
+    "datasets==5.2.0",
+    "fsspec>=2026.6.0",
 ]
 gpu = [
     "accelerate>=1.14.0",
@@ -51,3 +52,6 @@ pythonpath = ["."]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
+
+[tool.uv]
+conflicts = [[{ extra = "data" }, { extra = "gpu" }], [{ extra = "data" }, { extra = "all" }]]
