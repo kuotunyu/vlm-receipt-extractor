@@ -13,6 +13,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+if __package__:
+    from .colab_setup import install_cell
+else:
+    from colab_setup import install_cell
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks" / "train_colab.ipynb"
 
@@ -28,15 +33,13 @@ EMBEDDED = [
 INTRO = """# vlm-receipt-extractor — Colab 訓練備援（A100 / L4）
 
 本 notebook 由 `scripts/make_colab.py` 從 repo 原始碼自動產生，與本機 `train.py` 完全等效。
-「Runtime → Run all」即可：安裝依賴 → 前處理 CORD-v2 → QLoRA 微調 Qwen3-VL-8B → 評估 → 打包 adapter。
+以下為待實機驗證的相依組合。Unsloth 仍限制 datasets 與 fsspec 版本，僅限可信任的資料與模型。\n\n流程：安裝依賴 → 前處理 CORD-v2 → QLoRA 微調 Qwen3-VL-8B → 評估 → 打包 adapter。
 
 - 訓練設定：QLoRA r=16, alpha=16, lr=2e-4, batch 2 × grad_accum 4, 2 epochs, seed 3407
 - 資料：naver-clova-ix/cord-v2（CC-BY-4.0），官方 train/validation/test split
 - 產出：`outputs/qlora-r16/lora`（LoRA adapter，會壓成 zip 供下載）"""
 
-PIP = """%pip install -q unsloth==2026.6.9 transformers==5.5.0 trl==0.24.0 datasets
-import torch
-print("cuda:", torch.cuda.is_available(), torch.cuda.get_device_name(0))"""
+PIP = install_cell(demo=False)
 
 RUN_CELLS = [
     ("!python -m src.prepare_data", "前處理：下載 cord-v2、轉換 schema、縮放影像"),
