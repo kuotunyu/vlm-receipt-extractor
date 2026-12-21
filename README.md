@@ -118,6 +118,8 @@ uv run ruff check .
 
 ### 完整 GPU pipeline
 
+> **選用環境限制**　下列安裝方式及 Colab 筆記本使用新版相依，尚未重驗 GPU 推論或訓練。Unsloth 要求 datasets 低於 5，連帶限制 fsspec 的版本，兩者仍有安全警示。本機訓練鎖檔的 PyTorch 也有警示。請優先使用上方離線檢查，暫緩在含有憑證或敏感資料的環境執行 GPU 流程。
+
 ```bash
 cd vlm-receipt-extractor
 

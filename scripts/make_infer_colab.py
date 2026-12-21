@@ -13,6 +13,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+if __package__:
+    from .colab_setup import install_cell
+else:
+    from colab_setup import install_cell
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks" / "infer_colab.ipynb"
 
@@ -21,13 +26,11 @@ EMBEDDED = ["src/__init__.py", "src/schema.py", "app.py"]
 INTRO = """# vlm-receipt-extractor — 雲端推論 demo（免本機 GPU）
 
 本 notebook 由 `scripts/make_infer_colab.py` 從 repo 原始碼自動產生，跟 `app.py` 完全一致。
-「Runtime → Run all」即可：安裝依賴 → 從 Hugging Face Hub 下載 [steven0226/vlm-receipt-extractor](https://huggingface.co/steven0226/vlm-receipt-extractor) adapter → 開啟一個可互動的 Gradio demo（公開連結，`share=True`，有效期約 72 小時）。
+以下為待實機驗證的相依組合。Unsloth 仍限制 datasets 與 fsspec 版本，僅限可信任的資料與模型。\n\n流程：安裝依賴 → 從 Hugging Face Hub 下載 [steven0226/vlm-receipt-extractor](https://huggingface.co/steven0226/vlm-receipt-extractor) adapter → 開啟一個可互動的 Gradio demo（公開連結，`share=True`，有效期約 72 小時）。
 
 適合沒有本機 GPU、或想快速試用而不想跑完整訓練流程的人。"""
 
-PIP = """%pip install -q unsloth==2026.6.9 transformers==5.5.0 peft gradio
-import torch
-print("cuda:", torch.cuda.is_available(), torch.cuda.get_device_name(0))"""
+PIP = install_cell(demo=True)
 
 LAUNCH = """import app
 app.demo.launch(share=True, debug=True)"""

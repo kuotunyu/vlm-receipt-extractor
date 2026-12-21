@@ -138,7 +138,7 @@ def main():
     collator = UnslothVisionDataCollator(model, tokenizer, resize="max")
     trainer = SFTTrainer(
         model=model,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         data_collator=collator,
         train_dataset=train_ds,
         eval_dataset=None if config.eval_strategy == "no" else eval_ds,
