@@ -33,7 +33,7 @@ INTRO = """# vlm-receipt-extractor — 雲端推論 demo（免本機 GPU）
 PIP = install_cell(demo=True)
 
 LAUNCH = """import app
-app.demo.launch(share=True, debug=True)"""
+app.demo.launch(share=True, debug=True, run_history=False)"""
 
 
 def md_cell(text):
