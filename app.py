@@ -93,4 +93,4 @@ with gr.Blocks(title="vlm-receipt-extractor") as demo:
         )
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(run_history=False)
