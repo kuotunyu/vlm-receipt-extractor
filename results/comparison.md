@@ -1,6 +1,6 @@
-# 微調前 vs 微調後對照（CORD-v2 test split）
+# 微調前 vs 微調後對照
 
-共同樣本數：100；解碼設定：greedy（兩邊相同 prompt 與參數）。
+共同樣本數：100。兩份評測紀錄均列出 test split、greedy (do_sample=False)、max_new_tokens=768、seed=3407，prompt 未核對。
 數字由 report.py 直接從預測檔重新計算。
 
 ## 總覽
